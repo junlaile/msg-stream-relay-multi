@@ -11,19 +11,12 @@ quarkus:
     level: INFO  # 全局日志级别
     categories:
       cn.junlaile.msg.stream.relay.multi: DEBUG  # 项目包日志级别
-      io.vertx.rabbitmq: INFO  # RabbitMQ 客户端日志级别
-      io.vertx.proton: INFO  # AMQP 协议日志级别
 
   # 监控指标配置
   micrometer:
     enabled: true  # 启用监控指标
     binder-enabled:
       prometheus: true  # 启用 Prometheus 指标收集器
-
-  # RabbitMQ 开发服务配置
-  rabbitmq:
-    devservices:
-      enabled: false  # 禁用开发服务，避免对 Docker 的依赖
 
 # ============================================================================
 # RabbitMQ 连接配置
@@ -41,34 +34,26 @@ relay:
     ssl: false
 
 # ============================================================================
-# STOMP 中继配置
+# STOMP 中继配置 (暂时注释，避免未识别配置警告)
 # ============================================================================
-  stomp:
-    # 心跳配置
-    heartbeat:
-      enabled: false  # 是否启用心跳
-      send-period: 5000  # 发送心跳间隔（毫秒）
-      receive-timeout: 60000  # 接收心跳超时（毫秒）
-      check-interval: 1000  # 心跳检查间隔（毫秒）
-
-    # 功能开关配置
-    enhancements:
-      heartbeat:
-        enabled: false  # 心跳功能开关
-      acknowledgment:
-        enabled: false  # 消息确认功能开关
-      transactions:
-        enabled: false  # 事务功能开关
-      standard-errors:
-        enabled: true  # 标准错误功能开关
-      receipt:
-        enabled: false  # 回执功能开关
-      version-compatibility:
-        enabled: false  # 版本兼容性功能开关
-      message-properties:
-        enabled: false  # 消息属性功能开关
-      topic-support:
-        enabled: false  # 主题支持功能开关
+# stomp:
+#     # 心跳配置
+#     heartbeat:
+#       enabled: false  # 是否启用心跳
+#       send-period-millis: 5000  # 发送心跳间隔（毫秒）
+#       receive-timeout-millis: 60000  # 接收心跳超时（毫秒）
+#       check-interval-millis: 1000  # 心跳检查间隔（毫秒）
+#
+#     # 功能开关配置
+#     enhancements:
+#       heartbeat-enabled: false  # 心跳功能开关
+#       acknowledgment-enabled: false  # 消息确认功能开关
+#       transactions-enabled: false  # 事务功能开关
+#       standard-errors-enabled: true  # 标准错误功能开关
+#       receipt-enabled: false  # 回执功能开关
+#       version-compatibility-enabled: false  # 版本兼容性功能开关
+#       message-properties-enabled: false  # 消息属性功能开关
+#       topic-support-enabled: false  # 主题支持功能开关
 
 # ============================================================================
 # AMQP 1.0 端点配置

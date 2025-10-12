@@ -17,7 +17,12 @@
       "WebSearch",
       "WebFetch(domain:repo1.maven.org)",
       "Read(//c/Users/junlaile/.m2/**)",
-      "Bash(findstr:*)"
+      "Bash(findstr:*)",
+      "Bash(netstat:*)",
+      "Bash(taskkill:*)",
+      "Bash(cmd:*)",
+      "Bash(powershell:*)",
+      "Bash(dir:*)"
     ],
     "deny": [],
     "ask": []

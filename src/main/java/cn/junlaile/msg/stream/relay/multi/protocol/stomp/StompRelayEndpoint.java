@@ -25,6 +25,7 @@ import java.util.*;
 import java.util.concurrent.CompletionStage;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.atomic.AtomicLong;
 
 /**
@@ -143,6 +144,9 @@ public class StompRelayEndpoint {
             case "SEND" -> handleSend(state, frame);
             case "ACK" -> handleAck(state, frame);
             case "NACK" -> handleNack(state, frame);
+            case "BEGIN" -> handleBegin(state, frame);
+            case "COMMIT" -> handleCommit(state, frame);
+            case "ABORT" -> handleAbort(state, frame);
             case "DISCONNECT" -> handleDisconnect(state, frame);
             default -> sendError(state, "unsupported-command", "Command " + frame.command() + " is not supported");
         }
@@ -389,21 +393,51 @@ public class StompRelayEndpoint {
             sendError(state, "invalid-destination", "Supported destinations: /queue/<name> or /exchange/<exchange>/<routing>");
             return;
         }
-        Buffer payload = Buffer.buffer(frame.body());
-        CompletionStage<Void> publishStage = clientManager.ensureConnected().thenCompose(ignored -> {
-            if (destination.isQueue()) {
-                return clientManager.publish("", destination.queue(), payload);
+        final String body = frame.body() == null ? "" : frame.body();
+        String transactionId = frame.header("transaction");
+        if (transactionId != null) {
+            StompTransactionManager.TransactionOperation operation = new StompTransactionManager.TransactionOperation() {
+                @Override
+                public CompletionStage<Void> execute() {
+                    Buffer payload = Buffer.buffer(body);
+                    return clientManager.ensureConnected().thenCompose(ignored -> {
+                        if (destination.isQueue()) {
+                            return clientManager.publish("", destination.queue(), payload);
+                        }
+                        return clientManager.publish(destination.exchange(), destination.routingKey(), payload);
+                    });
+                }
+
+                @Override
+                public void afterSuccess() {
+                    LOG.debugf("Published message to %s via transaction %s", destination.original(), transactionId);
+                    sendReceiptIfRequested(state, frame);
+                }
+
+                @Override
+                public void onAbort() {
+                    LOG.debugf("SEND frame aborted for destination %s in transaction %s", destination.original(), transactionId);
+                }
+            };
+            if (!state.transactionManager.enlist(transactionId, operation)) {
+                sendError(state, "transaction-not-found", "Transaction " + transactionId + " not found");
             }
-            return clientManager.publish(destination.exchange(), destination.routingKey(), payload);
-        });
-        publishStage.whenComplete((ignored, err) -> {
-            if (err != null) {
-                LOG.errorf(err, "Failed to publish to %s", destination.original());
-                sendError(state, "publish-failed", "Cannot publish to destination " + destination.original() + ": " + err.getMessage());
-                return;
-            }
-            sendReceiptIfRequested(state, frame);
-        });
+            return;
+        }
+
+        Buffer payload = Buffer.buffer(body);
+        clientManager.ensureConnected()
+            .thenCompose(ignored -> destination.isQueue()
+                ? clientManager.publish("", destination.queue(), payload)
+                : clientManager.publish(destination.exchange(), destination.routingKey(), payload))
+            .whenComplete((ignored, err) -> {
+                if (err != null) {
+                    LOG.errorf(err, "Failed to publish to %s", destination.original());
+                    sendError(state, "publish-failed", "Cannot publish to destination " + destination.original() + ": " + err.getMessage());
+                    return;
+                }
+                sendReceiptIfRequested(state, frame);
+            });
     }
 
     /**
@@ -428,10 +462,36 @@ public class StompRelayEndpoint {
             return;
         }
 
-        // 记录前端确认消费的日志
-        LOG.infof("Frontend acknowledged message - Session: %s, Subscription: %s, MessageId: %s",
+        String transactionId = frame.header("transaction");
+        Runnable ackLogger = () -> LOG.infof("Frontend acknowledged message - Session: %s, Subscription: %s, MessageId: %s",
                 state.session.getId(), subscriptionId, messageId);
 
+        if (transactionId != null) {
+            StompTransactionManager.TransactionOperation operation = new StompTransactionManager.TransactionOperation() {
+                @Override
+                public CompletionStage<Void> execute() {
+                    return CompletableFuture.completedFuture(null);
+                }
+
+                @Override
+                public void afterSuccess() {
+                    ackLogger.run();
+                    sendReceiptIfRequested(state, frame);
+                }
+
+                @Override
+                public void onAbort() {
+                    LOG.debugf("ACK frame aborted - Session: %s, Subscription: %s, MessageId: %s, Transaction: %s",
+                            state.session.getId(), subscriptionId, messageId, transactionId);
+                }
+            };
+            if (!state.transactionManager.enlist(transactionId, operation)) {
+                sendError(state, "transaction-not-found", "Transaction " + transactionId + " not found");
+            }
+            return;
+        }
+
+        ackLogger.run();
         sendReceiptIfRequested(state, frame);
     }
 
@@ -457,10 +517,97 @@ public class StompRelayEndpoint {
             return;
         }
 
-        // 记录前端拒绝消费的日志
-        LOG.warnf("Frontend rejected message - Session: %s, Subscription: %s, MessageId: %s",
+        String transactionId = frame.header("transaction");
+        Runnable nackLogger = () -> LOG.warnf("Frontend rejected message - Session: %s, Subscription: %s, MessageId: %s",
                 state.session.getId(), subscriptionId, messageId);
 
+        if (transactionId != null) {
+            StompTransactionManager.TransactionOperation operation = new StompTransactionManager.TransactionOperation() {
+                @Override
+                public CompletionStage<Void> execute() {
+                    return CompletableFuture.completedFuture(null);
+                }
+
+                @Override
+                public void afterSuccess() {
+                    nackLogger.run();
+                    sendReceiptIfRequested(state, frame);
+                }
+
+                @Override
+                public void onAbort() {
+                    LOG.debugf("NACK frame aborted - Session: %s, Subscription: %s, MessageId: %s, Transaction: %s",
+                            state.session.getId(), subscriptionId, messageId, transactionId);
+                }
+            };
+            if (!state.transactionManager.enlist(transactionId, operation)) {
+                sendError(state, "transaction-not-found", "Transaction " + transactionId + " not found");
+            }
+            return;
+        }
+
+        nackLogger.run();
+        sendReceiptIfRequested(state, frame);
+    }
+
+    private void handleBegin(RelaySession state, StompFrame frame) {
+        if (!state.connected) {
+            sendError(state, "not-connected", "CONNECT frame required before BEGIN");
+            return;
+        }
+        String transactionId = frame.header("transaction");
+        if (transactionId == null || transactionId.isBlank()) {
+            sendError(state, "missing-transaction-header", "BEGIN requires transaction header");
+            return;
+        }
+        if (!state.transactionManager.begin(transactionId)) {
+            sendError(state, "transaction-already-active", "Transaction already active: " + transactionId);
+            return;
+        }
+        LOG.debugf("Began transaction %s for session %s", transactionId, state.session.getId());
+        sendReceiptIfRequested(state, frame);
+    }
+
+    private void handleCommit(RelaySession state, StompFrame frame) {
+        if (!state.connected) {
+            sendError(state, "not-connected", "CONNECT frame required before COMMIT");
+            return;
+        }
+        String transactionId = frame.header("transaction");
+        if (transactionId == null || transactionId.isBlank()) {
+            sendError(state, "missing-transaction-header", "COMMIT requires transaction header");
+            return;
+        }
+        if (!state.transactionManager.exists(transactionId)) {
+            sendError(state, "transaction-not-found", "Transaction " + transactionId + " not found");
+            return;
+        }
+        state.transactionManager.commit(transactionId).whenComplete((ignored, err) -> {
+            if (err != null) {
+                LOG.errorf(err, "Failed to commit transaction %s for session %s", transactionId, state.session.getId());
+                sendError(state, "transaction-failed", "Transaction commit failed: " + err.getMessage());
+                return;
+            }
+            LOG.debugf("Committed transaction %s for session %s", transactionId, state.session.getId());
+            sendReceiptIfRequested(state, frame);
+        });
+    }
+
+    private void handleAbort(RelaySession state, StompFrame frame) {
+        if (!state.connected) {
+            sendError(state, "not-connected", "CONNECT frame required before ABORT");
+            return;
+        }
+        String transactionId = frame.header("transaction");
+        if (transactionId == null || transactionId.isBlank()) {
+            sendError(state, "missing-transaction-header", "ABORT requires transaction header");
+            return;
+        }
+        if (!state.transactionManager.abort(transactionId)) {
+            sendError(state, "transaction-not-found", "Transaction " + transactionId + " not found");
+            return;
+        }
+        LOG.debugf("Aborted transaction %s for session %s", transactionId, state.session.getId());
         sendReceiptIfRequested(state, frame);
     }
 
@@ -800,6 +947,7 @@ public class StompRelayEndpoint {
         private final ConcurrentMap<String, Subscription> subscriptions = new ConcurrentHashMap<>();
         private volatile boolean connected;
         private final Map<String, String> customHeaders = new ConcurrentHashMap<>();
+        private final StompTransactionManager transactionManager = new StompTransactionManager();
 
         /**
          * 创建中继会话
@@ -829,6 +977,7 @@ public class StompRelayEndpoint {
                 }
             });
             subscriptions.clear();
+            transactionManager.clear();
             connected = false;
         }
     }

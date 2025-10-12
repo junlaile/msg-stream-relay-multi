@@ -16,14 +16,12 @@ class QueueMappingManagerTest {
 
     private RabbitMQClientManager clientManager;
     private AmqpRelayConfig config;
-    private TimeProvider timeProvider;
     private QueueMappingManager manager;
 
     @BeforeEach
     void setUp() {
         clientManager = mock(RabbitMQClientManager.class);
         config = mock(AmqpRelayConfig.class);
-        timeProvider = mock(TimeProvider.class);
 
         when(config.dynamicQueuePrefix()).thenReturn("dyn-");
         when(config.dynamicQueueDurable()).thenReturn(false);
@@ -43,7 +41,7 @@ class QueueMappingManagerTest {
 
         when(config.semanticMode()).thenReturn(AmqpSemanticMode.LEGACY);
 
-        manager = new QueueMappingManager(clientManager, config, timeProvider);
+        manager = new QueueMappingManager(clientManager, config);
     }
 
     @Test
