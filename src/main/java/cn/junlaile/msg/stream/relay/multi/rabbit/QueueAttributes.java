@@ -4,6 +4,7 @@ import io.vertx.core.json.JsonObject;
 
 /**
  * RabbitMQ 队列属性封装，便于在声明队列时传递扩展参数。
+ * @author junlaile
  */
 public final class QueueAttributes {
 

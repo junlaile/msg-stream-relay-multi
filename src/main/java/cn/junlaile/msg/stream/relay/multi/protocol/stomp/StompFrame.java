@@ -9,6 +9,7 @@ import jakarta.annotation.Nonnull;
 
 /**
  * 表示 STOMP 协议帧的不可变数据结构，包含命令、头部和主体
+ * @author junlaile
  */
 public record StompFrame(String command, Map<String, String> headers, String body) {
 

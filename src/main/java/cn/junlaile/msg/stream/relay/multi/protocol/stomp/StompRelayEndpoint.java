@@ -31,6 +31,7 @@ import java.util.concurrent.atomic.AtomicLong;
  * WebSocket 端点类，实现 STOMP 协议的中继功能，
  * 将客户端消息转发到 RabbitMQ 或其他通道，
  * 处理连接和消息路由
+ * @author junlaile
  */
 @ServerEndpoint("/ws")
 @ApplicationScoped

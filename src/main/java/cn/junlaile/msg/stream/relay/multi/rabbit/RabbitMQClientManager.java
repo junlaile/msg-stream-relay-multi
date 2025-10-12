@@ -24,6 +24,7 @@ import java.util.concurrent.atomic.AtomicLong;
 /**
  * 管理 RabbitMQ 客户端的生命周期和连接
  * 提供连接健康监控和自动重连功能
+ * @author junlaile
  */
 @ApplicationScoped
 public class RabbitMQClientManager {
@@ -195,6 +196,14 @@ public class RabbitMQClientManager {
 
     /**
      * 声明一个带扩展属性的队列。
+     *
+     * @param queue 队列名称，不能为 null
+     * @param durable 是否持久化，true 表示队列在 broker 重启后仍然存在
+     * @param exclusive 是否独占，true 表示只有创建连接可以使用此队列
+     * @param autoDelete 是否自动删除，true 表示最后一个消费者断开后自动删除
+     * @param attributes 队列扩展属性，null 时使用默认空属性
+     * @return 异步操作结果，声明成功时完成
+     * @throws NullPointerException 如果 queue 参数为 null
      */
     public CompletionStage<Void> declareQueue(String queue,
                                               boolean durable,

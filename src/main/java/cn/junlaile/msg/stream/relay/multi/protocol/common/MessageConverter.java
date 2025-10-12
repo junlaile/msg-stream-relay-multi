@@ -1,16 +1,26 @@
 package cn.junlaile.msg.stream.relay.multi.protocol.common;
 
+import cn.junlaile.msg.stream.relay.multi.protocol.stomp.StompFrame;
 import io.vertx.core.buffer.Buffer;
 import io.vertx.core.json.JsonArray;
 import io.vertx.core.json.JsonObject;
+import io.vertx.rabbitmq.RabbitMQMessage;
+import org.jboss.logging.Logger;
 
 import java.nio.charset.StandardCharsets;
+import java.util.LinkedHashMap;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Objects;
 
 /**
  * 通用的消息转换工具类
  * 提供各种消息格式之间的转换功能
+ * @author junlaile
  */
 public class MessageConverter {
+
+    private static final Logger LOG = Logger.getLogger(MessageConverter.class);
 
     /**
      * 将任意对象转换为 Vert.x Buffer
@@ -159,6 +169,164 @@ public class MessageConverter {
      */
     public static boolean isNotBlank(String value) {
         return value != null && !value.isBlank();
+    }
+
+    /**
+     * 从 STOMP SEND 帧中提取 RabbitMQ 消息属性映射。
+     *
+     * @param frame 传入的 STOMP 帧
+     * @return 属性映射，永不为 null
+     */
+    public static Map<String, Object> extractMessageProperties(StompFrame frame) {
+        Map<String, Object> properties = new LinkedHashMap<>();
+        if (frame == null) {
+            return properties;
+        }
+
+        copyIfPresent(frame, properties, "content-type", "contentType");
+        parseInteger(frame, properties, "priority");
+        parsePersistent(frame, properties);
+        parseLong(frame, properties, "expiration");
+        copyIfPresent(frame, properties, "message-id", "messageId");
+        copyIfPresent(frame, properties, "reply-to", "replyTo");
+        copyIfPresent(frame, properties, "correlation-id", "correlationId");
+        parseLong(frame, properties, "timestamp");
+
+        frame.headers().forEach((key, value) -> {
+            if (key != null && key.startsWith("x-") && isNotBlank(value)) {
+                properties.put(key, value);
+            }
+        });
+        return properties;
+    }
+
+    /**
+     * 将 RabbitMQ 消息属性转换为 MESSAGE 帧可用的 STOMP 头部。
+     *
+     * @param message RabbitMQ 消息
+     * @return 头部映射，永不为 null
+     */
+    public static Map<String, String> convertToStompHeaders(RabbitMQMessage message) {
+        Map<String, String> headers = new LinkedHashMap<>();
+        if (message == null || message.properties() == null) {
+            return headers;
+        }
+        // Convert BasicProperties to JsonObject
+        com.rabbitmq.client.BasicProperties basicProps = message.properties();
+        JsonObject props = new JsonObject();
+        if (basicProps.getContentType() != null) {
+            props.put("contentType", basicProps.getContentType());
+        }
+        if (basicProps.getMessageId() != null) {
+            props.put("messageId", basicProps.getMessageId());
+        }
+        if (basicProps.getReplyTo() != null) {
+            props.put("replyTo", basicProps.getReplyTo());
+        }
+        if (basicProps.getCorrelationId() != null) {
+            props.put("correlationId", basicProps.getCorrelationId());
+        }
+        if (basicProps.getPriority() != null) {
+            props.put("priority", basicProps.getPriority());
+        }
+        if (basicProps.getDeliveryMode() != null) {
+            props.put("deliveryMode", basicProps.getDeliveryMode());
+        }
+        if (basicProps.getExpiration() != null) {
+            props.put("expiration", basicProps.getExpiration());
+        }
+        if (basicProps.getTimestamp() != null) {
+            props.put("timestamp", basicProps.getTimestamp().getTime());
+        }
+        // Add custom headers
+        if (basicProps.getHeaders() != null) {
+            basicProps.getHeaders().forEach(props::put);
+        }
+        copyIfPresent(props, headers, "contentType", "content-type");
+        copyIfPresent(props, headers, "messageId", "message-id");
+        copyIfPresent(props, headers, "replyTo", "reply-to");
+        copyIfPresent(props, headers, "correlationId", "correlation-id");
+        putNumber(props, headers, "priority");
+        putBoolean(props, headers, "deliveryMode", "persistent");
+        putNumber(props, headers, "expiration");
+        putNumber(props, headers, "timestamp");
+
+        props.forEach(entry -> {
+            String key = entry.getKey();
+            Object value = entry.getValue();
+            if (key != null && key.startsWith("x-") && value != null) {
+                headers.put(key, Objects.toString(value));
+            }
+        });
+        return headers;
+    }
+
+    private static void copyIfPresent(StompFrame frame, Map<String, Object> target, String header, String property) {
+        String value = frame.header(header);
+        if (isNotBlank(value)) {
+            target.put(property, value);
+        }
+    }
+
+    private static void parseInteger(StompFrame frame, Map<String, Object> target, String header) {
+        String value = frame.header(header);
+        if (isNotBlank(value)) {
+            try {
+                target.put(header, Integer.parseInt(value.trim()));
+            } catch (NumberFormatException e) {
+                LOG.debugf("Invalid integer header %s=%s", header, value);
+            }
+        }
+    }
+
+    private static void parsePersistent(StompFrame frame, Map<String, Object> target) {
+        String value = frame.header("persistent");
+        if (isNotBlank(value)) {
+            String normalized = value.trim().toLowerCase(Locale.ROOT);
+            target.put("deliveryMode", ("true".equals(normalized) || "1".equals(normalized)) ? 2 : 1);
+        }
+    }
+
+    private static void parseLong(StompFrame frame, Map<String, Object> target, String header) {
+        String value = frame.header(header);
+        if (isNotBlank(value)) {
+            try {
+                target.put(header, Long.parseLong(value.trim()));
+            } catch (NumberFormatException e) {
+                LOG.debugf("Invalid long header %s=%s", header, value);
+            }
+        }
+    }
+
+    private static void copyIfPresent(JsonObject source, Map<String, String> target, String property, String header) {
+        if (source.containsKey(property) && source.getValue(property) != null) {
+            target.put(header, Objects.toString(source.getValue(property)));
+        }
+    }
+
+    private static void putNumber(JsonObject source, Map<String, String> target, String property) {
+        if (source.containsKey(property) && source.getValue(property) != null) {
+            Object value = source.getValue(property);
+            if (value instanceof Number number) {
+                target.put(property, Long.toString(number.longValue()));
+            } else {
+                target.put(property, value.toString());
+            }
+        }
+    }
+
+    private static void putBoolean(JsonObject source, Map<String, String> target, String property, String header) {
+        if (!source.containsKey(property) || source.getValue(property) == null) {
+            return;
+        }
+        Object value = source.getValue(property);
+        if (value instanceof Number number) {
+            target.put(header, number.intValue() == 2 ? "true" : "false");
+        } else if (value instanceof Boolean bool) {
+            target.put(header, Boolean.toString(bool));
+        } else {
+            target.put(header, value.toString());
+        }
     }
 
     private MessageConverter() {

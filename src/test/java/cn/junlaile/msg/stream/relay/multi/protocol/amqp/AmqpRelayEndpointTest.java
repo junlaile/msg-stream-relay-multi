@@ -1,6 +1,6 @@
 package cn.junlaile.msg.stream.relay.multi.protocol.amqp;
 
-import cn.junlaile.msg.stream.relay.multi.config.AmqpRelayEndpointConfig;
+import cn.junlaile.msg.stream.relay.multi.config.AmqpRelayConfig;
 import cn.junlaile.msg.stream.relay.multi.rabbit.RabbitMQClientManager;
 import cn.junlaile.msg.stream.relay.multi.support.QueueMappingManager;
 import io.vertx.core.Handler;
@@ -43,7 +43,9 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * 集成测试 AmqpRelayEndpoint，验证发送与接收路径。
+ * 闆嗘垚娴嬭瘯 AmqpRelayEndpoint锛岄獙璇佸彂閫佷笌鎺ユ敹璺緞銆?  *
+ * @author junlaile
+ * @date 2025-10-12
  */
 @QuarkusTest
 class AmqpRelayEndpointTest {
@@ -52,7 +54,7 @@ class AmqpRelayEndpointTest {
     Vertx vertx;
 
     @Inject
-    AmqpRelayEndpointConfig config;
+    AmqpRelayConfig config;
 
     @InjectMock
     RabbitMQClientManager clientManager;
@@ -78,7 +80,7 @@ class AmqpRelayEndpointTest {
         AtomicReference<ProtonConnection> connectionRef = new AtomicReference<>();
         AtomicReference<ProtonSender> senderRef = new AtomicReference<>();
 
-        client.connect("localhost", config.port(), result -> {
+        client.connect("localhost", config.endpoint().port(), result -> {
             if (result.failed()) {
                 sendFuture.completeExceptionally(result.cause());
                 return;
@@ -140,7 +142,7 @@ class AmqpRelayEndpointTest {
         AtomicReference<ProtonConnection> connectionRef = new AtomicReference<>();
         AtomicReference<ProtonReceiver> receiverRef = new AtomicReference<>();
 
-        client.connect("localhost", config.port(), result -> {
+        client.connect("localhost", config.endpoint().port(), result -> {
             if (result.failed()) {
                 receiveFuture.completeExceptionally(result.cause());
                 return;
@@ -206,3 +208,5 @@ class AmqpRelayEndpointTest {
         }
     }
 }
+
+

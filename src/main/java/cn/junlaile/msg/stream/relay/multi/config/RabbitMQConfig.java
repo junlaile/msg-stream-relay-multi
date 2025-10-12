@@ -6,6 +6,7 @@ import io.smallrye.config.WithDefault;
 /**
  * RabbitMQ 连接配置接口
  * 从配置文件中读取 relay.rabbitmq 前缀的配置项
+ * @author junlaile
  */
 @ConfigMapping(prefix = "relay.rabbitmq")
 public interface RabbitMQConfig {

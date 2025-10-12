@@ -1,0 +1,135 @@
+# ============================================================================
+# Quarkus 基础配置
+# ============================================================================
+quarkus:
+  # HTTP 服务配置
+  http:
+    port: 15674  # HTTP 服务端口
+
+  # 日志配置
+  log:
+    level: INFO  # 全局日志级别
+    categories:
+      cn.junlaile.msg.stream.relay.multi: DEBUG  # 项目包日志级别
+      io.vertx.rabbitmq: INFO  # RabbitMQ 客户端日志级别
+      io.vertx.proton: INFO  # AMQP 协议日志级别
+
+  # 监控指标配置
+  micrometer:
+    enabled: true  # 启用监控指标
+    binder-enabled:
+      prometheus: true  # 启用 Prometheus 指标收集器
+
+  # RabbitMQ 开发服务配置
+  rabbitmq:
+    devservices:
+      enabled: false  # 禁用开发服务，避免对 Docker 的依赖
+
+# ============================================================================
+# RabbitMQ 连接配置
+# ============================================================================
+relay:
+  rabbitmq:
+    host: www.junlaile.cn
+    port: 5672
+    username: admin
+    password: cdjj2021!@#
+    virtual-host: /
+    automatic-recovery: true  # 自动恢复连接
+    requested-heartbeat-seconds: 30  # 心跳间隔（秒）
+    network-recovery-interval-seconds: 5  # 网络恢复间隔（秒）
+    ssl: false
+
+# ============================================================================
+# STOMP 中继配置
+# ============================================================================
+  stomp:
+    # 心跳配置
+    heartbeat:
+      enabled: false  # 是否启用心跳
+      send-period: 5000  # 发送心跳间隔（毫秒）
+      receive-timeout: 60000  # 接收心跳超时（毫秒）
+      check-interval: 1000  # 心跳检查间隔（毫秒）
+
+    # 功能开关配置
+    enhancements:
+      heartbeat:
+        enabled: false  # 心跳功能开关
+      acknowledgment:
+        enabled: false  # 消息确认功能开关
+      transactions:
+        enabled: false  # 事务功能开关
+      standard-errors:
+        enabled: true  # 标准错误功能开关
+      receipt:
+        enabled: false  # 回执功能开关
+      version-compatibility:
+        enabled: false  # 版本兼容性功能开关
+      message-properties:
+        enabled: false  # 消息属性功能开关
+      topic-support:
+        enabled: false  # 主题支持功能开关
+
+# ============================================================================
+# AMQP 1.0 端点配置
+# ============================================================================
+  amqp:
+    # AMQP 端点设置
+    endpoint:
+      enabled: true  # 是否启用 AMQP 1.0 端点
+      host: "0.0.0.0"  # 监听地址
+      port: 5673  # 监听端口
+      idle-timeout-seconds: 60  # 空闲超时（秒）
+      initial-credits: 50  # 初始信用数
+
+    # 语义模式配置
+    semantic-mode: "legacy"  # 语义模式：legacy（兼容模式）
+
+    # 动态队列配置
+    dynamic-queue-prefix: "queue-"  # 动态队列前缀
+    dynamic-queue-durable: false  # 动态队列是否持久化
+    dynamic-queue-exclusive: false  # 动态队列是否独占
+    dynamic-queue-auto-delete: true  # 动态队列是否自动删除
+    dynamic-queue-idle-ttl-seconds: 1800  # 动态队列空闲超时（秒）
+
+    # 共享队列配置
+    shared-queue-prefix: "amq.relay.shared"  # 共享队列前缀
+    shared-queue-durable: false  # 共享队列是否持久化
+    auto-delete-shared: true  # 共享队列是否自动删除
+    shared-idle-ttl-seconds: 60  # 共享队列空闲超时（秒）
+
+    # 流控制配置
+    flow:
+      min-credit-threshold: 5  # 最小信用阈值
+      resume-credit-threshold: 20  # 恢复信用阈值
+      buffer-size: 1000  # 缓冲区大小
+      buffer-overflow-policy: "drop-oldest"  # 缓冲区溢出策略：drop-oldest（丢弃最旧消息）
+
+    # 共享检测配置
+    shared-detection:
+      enabled: true  # 是否启用共享检测
+      strategy: "auto"  # 检测策略：auto（自动检测）
+      # 前缀地址提示列表
+      address-hints:
+        - "shared:"
+        - "broadcast:"
+        - "relay.shared:"
+        - "amq.relay.shared"
+      # 能力符号列表， 能力符号是 AMQP 1.0 协议标准中定义的机制，
+      capability-symbols:  #客户端在建立连接或链路时会声明自己的能力，服务端根据这些能力来判断
+        - "queue-shared"
+        - "shared"
+        - "shared-subscription"
+      distribution-modes:  # 分发模式列表
+        - "copy"
+        - "shared"
+
+    # 持久化队列配置
+    persistent:
+      enabled: true  # 是否启用持久化队列支持
+      name-patterns:  # 队列名称模式
+        - "*"
+      default-durable: true  # 默认是否持久化
+      default-exclusive: false  # 默认是否独占
+      default-auto-delete: false  # 默认是否自动删除
+      allow-attribute-override: true  # 是否允许属性覆盖

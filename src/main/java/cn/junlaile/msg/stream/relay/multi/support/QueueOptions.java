@@ -1,12 +1,13 @@
 package cn.junlaile.msg.stream.relay.multi.support;
 
+import cn.junlaile.msg.stream.relay.multi.common.SystemConstants;
 import cn.junlaile.msg.stream.relay.multi.config.AmqpRelayConfig;
 
 import java.util.Objects;
 
 /**
- * Queue declaration/runtime options derived from configuration or
- * link capabilities.
+ * 根据配置或链路能力推导的队列声明与运行时选项。
+ * @author junlaile
  */
 public record QueueOptions(
     String queuePrefix,
@@ -35,7 +36,7 @@ public record QueueOptions(
     }
 
     public static QueueOptions dynamic(AmqpRelayConfig config) {
-        long idleMs = Math.max(0, config.dynamicQueueIdleTtlSeconds()) * 1000L;
+        long idleMs = Math.max(0, config.dynamicQueueIdleTtlSeconds()) * SystemConstants.MILLISECONDS_PER_SECOND;
         return new QueueOptions(
             config.dynamicQueuePrefix(),
             config.dynamicQueueDurable(),
@@ -47,7 +48,7 @@ public record QueueOptions(
     }
 
     public static QueueOptions shared(AmqpRelayConfig config) {
-        long idleMs = Math.max(0, config.sharedIdleTtlSeconds()) * 1000L;
+        long idleMs = Math.max(0, config.sharedIdleTtlSeconds()) * SystemConstants.MILLISECONDS_PER_SECOND;
         return new QueueOptions(
             config.sharedQueuePrefix(),
             config.sharedQueueDurable(),

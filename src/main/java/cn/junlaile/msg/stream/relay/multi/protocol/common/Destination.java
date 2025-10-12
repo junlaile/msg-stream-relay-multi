@@ -5,6 +5,7 @@ import java.util.Objects;
 /**
  * 通用的目标地址表示，支持队列和交换机两种类型
  * 用于统一处理不同协议的消息路由目标
+ * @author junlaile
  */
 public class Destination {
 
@@ -21,7 +22,13 @@ public class Destination {
         /** 队列类型 */
         QUEUE,
         /** 交换机类型 */
-        EXCHANGE
+        EXCHANGE,
+        /** 主题类型，映射到amq.topic */
+        TOPIC,
+        /** 现有 AMQP 队列 */
+        AMQ_QUEUE,
+        /** 临时队列 */
+        TEMP_QUEUE
     }
 
     private Destination(Type type, String original, String queue, String exchange, String routingKey) {
@@ -56,6 +63,21 @@ public class Destination {
         Objects.requireNonNull(exchange, "exchange");
         return new Destination(Type.EXCHANGE, original, null, exchange,
                 routingKey == null ? "" : routingKey);
+    }
+
+    public static Destination forTopic(String original, String topicName) {
+        Objects.requireNonNull(topicName, "topicName");
+        return new Destination(Type.TOPIC, original, null, "amq.topic", topicName);
+    }
+
+    public static Destination forAmqQueue(String original, String queueName) {
+        Objects.requireNonNull(queueName, "queueName");
+        return new Destination(Type.AMQ_QUEUE, original, queueName, null, "");
+    }
+
+    public static Destination forTempQueue(String original, String queueName) {
+        Objects.requireNonNull(queueName, "queueName");
+        return new Destination(Type.TEMP_QUEUE, original, queueName, null, "");
     }
 
     /**
@@ -109,7 +131,19 @@ public class Destination {
      * @return true 如果是队列类型
      */
     public boolean isQueue() {
-        return type == Type.QUEUE;
+        return type == Type.QUEUE || type == Type.AMQ_QUEUE || type == Type.TEMP_QUEUE;
+    }
+
+    public boolean isTopic() {
+        return type == Type.TOPIC;
+    }
+
+    public boolean isAmqQueue() {
+        return type == Type.AMQ_QUEUE;
+    }
+
+    public boolean isTempQueue() {
+        return type == Type.TEMP_QUEUE;
     }
 
     /**
@@ -129,8 +163,11 @@ public class Destination {
      * @return 新的 Destination 对象
      */
     public Destination withQueue(String queueName) {
-        if (type == Type.EXCHANGE) {
-            return new Destination(Type.EXCHANGE, original, queueName, exchange, routingKey);
+        if (type == Type.EXCHANGE || type == Type.TOPIC) {
+            return new Destination(type, original, queueName, exchange, routingKey);
+        }
+        if (type == Type.AMQ_QUEUE || type == Type.TEMP_QUEUE) {
+            return new Destination(type, original, queueName, exchange, routingKey);
         }
         return this;
     }

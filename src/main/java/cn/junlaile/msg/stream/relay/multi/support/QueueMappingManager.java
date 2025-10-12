@@ -24,6 +24,7 @@ import java.util.concurrent.ConcurrentMap;
  * 3. 唯一ID → RabbitMQ 队列名称及元数据
  *
  * 支持高并发访问，自动清理过期队列，避免内存泄漏
+ * @author junlaile
  */
 @ApplicationScoped
 public class QueueMappingManager {
@@ -74,7 +75,13 @@ public class QueueMappingManager {
     }
 
     /**
-     * 根据给定的队列策略（动态、共享等）解析或生成队列映射
+     * 根据给定的队列策略（动态、共享等）解析或生成队列映射。
+     *
+     * @param destination 前端队列名称（STOMP destination）
+     * @param exchange RabbitMQ 交换机名称
+     * @param routingKey RabbitMQ 路由键，可以为 null
+     * @param options 队列策略选项
+     * @return 队列映射结果，包含队列名称和是否为新创建
      */
     public QueueMapping resolveQueue(String destination,
                                      String exchange,
@@ -126,6 +133,13 @@ public class QueueMappingManager {
         return new QueueMapping(queueInfo.queueName, !queueExists, queueInfo.options(), destination);
     }
 
+    /**
+     * 构建基于策略前缀和队列 ID 的最终队列名称。
+     *
+     * @param options 队列选项，提供前缀及属性
+     * @param queueId 队列唯一标识
+     * @return 拼接后的队列名称
+     */
     private String buildQueueName(QueueOptions options, String queueId) {
         return options.queuePrefix() + queueId;
     }

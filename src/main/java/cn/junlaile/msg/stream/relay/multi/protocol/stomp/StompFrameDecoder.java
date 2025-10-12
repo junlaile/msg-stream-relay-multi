@@ -8,6 +8,7 @@ import java.util.Map;
 /**
  * 解码器类，负责将字节流或字符串解析为 StompFrame 对象，
  * 支持 STOMP 协议的帧解析逻辑
+ * @author junlaile
  */
 public final class StompFrameDecoder {
 

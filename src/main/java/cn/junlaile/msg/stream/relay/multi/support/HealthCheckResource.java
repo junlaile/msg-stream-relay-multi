@@ -15,6 +15,7 @@ import java.util.Map;
 /**
  * 健康检查端点，提供 RabbitMQ 连接状态和系统健康信息
  * 用于监控和告警系统集成
+ * @author junlaile
  */
 @Path("/api/health")
 public class HealthCheckResource {

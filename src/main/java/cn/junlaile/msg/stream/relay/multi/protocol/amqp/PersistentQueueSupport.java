@@ -12,12 +12,19 @@ import java.util.regex.Pattern;
 
 /**
  * 提供持久化队列检测与队列属性解析的通用辅助方法，便于在端点与测试复用。
+ * @author junlaile
  */
 final class PersistentQueueSupport {
 
     private PersistentQueueSupport() {
     }
 
+    /**
+     * 从 AMQP Source 描述中提取队列扩展属性。
+     *
+     * @param source AMQP dynamic node 信息
+     * @return 队列扩展属性对象
+     */
     @SuppressWarnings("unchecked")
     static QueueAttributes extractQueueAttributes(Source source) {
         if (source == null) {
@@ -47,6 +54,13 @@ final class PersistentQueueSupport {
         return builder.build();
     }
 
+    /**
+     * 判断队列名称是否匹配持久化配置的通配模式。
+     *
+     * @param queueName 队列名称
+     * @param patterns 名称模式列表，支持 * 通配
+     * @return true 表示匹配
+     */
     static boolean matchesPersistentPattern(String queueName, List<String> patterns) {
         if (queueName == null || queueName.isBlank()) {
             return false;
@@ -78,6 +92,13 @@ final class PersistentQueueSupport {
         return false;
     }
 
+    /**
+     * 从属性映射中读取指定键的值，支持 Symbol 与字符串键。
+     *
+     * @param properties 动态节点属性集合
+     * @param key 属性键名称
+     * @return 找到的值，找不到返回 null
+     */
     private static Object readProperty(Map<Symbol, Object> properties, String key) {
         Symbol symbol = Symbol.getSymbol(key);
         Object value = properties.get(symbol);
@@ -92,6 +113,12 @@ final class PersistentQueueSupport {
         return null;
     }
 
+    /**
+     * 将对象转换为 Long 类型，如果无法转换则返回 null。
+     *
+     * @param value 原始值
+     * @return 转换结果或 null
+     */
     private static Long coerceToLong(Object value) {
         if (value == null) {
             return null;
@@ -109,6 +136,12 @@ final class PersistentQueueSupport {
         return null;
     }
 
+    /**
+     * 将对象转换为 Integer 类型，如果无法转换则返回 null。
+     *
+     * @param value 原始值
+     * @return 转换结果或 null
+     */
     private static Integer coerceToInteger(Object value) {
         if (value == null) {
             return null;
@@ -126,6 +159,12 @@ final class PersistentQueueSupport {
         return null;
     }
 
+    /**
+     * 将对象转换为字符串，空白字符串会被视为 null。
+     *
+     * @param value 原始值
+     * @return 转换结果或 null
+     */
     private static String coerceToString(Object value) {
         if (value == null) {
             return null;
@@ -137,6 +176,12 @@ final class PersistentQueueSupport {
         return value.toString();
     }
 
+    /**
+     * 将带 * 的模式转换为可用于匹配的正则表达式。
+     *
+     * @param pattern 包含零个或多个 * 的模式
+     * @return 正则表达式字符串
+     */
     private static String buildRegexFromWildcard(String pattern) {
         StringBuilder regex = new StringBuilder();
         String[] parts = pattern.split("\\*", -1);
@@ -149,4 +194,3 @@ final class PersistentQueueSupport {
         return regex.toString();
     }
 }
-

@@ -1,0 +1,25 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(tree:*)",
+      "Bash(find:*)",
+      "Bash(mvn test:*)",
+      "mcp__web-search-prime__webSearchPrime",
+      "Bash(python3:*)",
+      "Bash(pip3 install:*)",
+      "Bash(uv pip install:*)",
+      "Bash(mvn:*)",
+      "Bash(curl:*)",
+      "Bash(lsof:*)",
+      "Bash(kill:*)",
+      "Bash(telnet:*)",
+      "Bash(nc:*)",
+      "WebSearch",
+      "WebFetch(domain:repo1.maven.org)",
+      "Read(//c/Users/junlaile/.m2/**)",
+      "Bash(findstr:*)"
+    ],
+    "deny": [],
+    "ask": []
+  }
+}

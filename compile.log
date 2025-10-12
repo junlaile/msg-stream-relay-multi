@@ -1,0 +1,184 @@
+[INFO] Error stacktraces are turned on.
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] -----< cn.junlaile.msg.stream.relay.multi:msg-stream-relay-multi >------
+[INFO] Building msg-stream-relay-multi 1.0-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ msg-stream-relay-multi ---
+[INFO] Copying 1 resource from src\main\resources to target\classes
+[INFO] 
+[INFO] --- quarkus:3.28.1:generate-code (default) @ msg-stream-relay-multi ---
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ msg-stream-relay-multi ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 31 source files with javac [debug release 21] to target\classes
+[INFO] 某些消息已经过简化; 请使用 -Xdiags:verbose 重新编译以获得完整输出
+[INFO] -------------------------------------------------------------
+[ERROR] COMPILATION ERROR : 
+[INFO] -------------------------------------------------------------
+[ERROR] /C:/Users/junlaile/OneDrive/object/java/quarkus/msg-stream-relay-multi/src/main/java/cn/junlaile/msg/stream/relay/multi/rabbit/RabbitMQClientManager.java:[217,19] 对于basicPublish(java.lang.String,java.lang.String,io.vertx.core.json.JsonObject,io.vertx.core.Promise<java.lang.Void>), 找不到合适的方法
+    方法 io.vertx.rabbitmq.RabbitMQClient.basicPublish(java.lang.String,java.lang.String,io.vertx.core.buffer.Buffer,io.vertx.core.Handler<io.vertx.core.AsyncResult<java.lang.Void>>)不适用
+      (参数不匹配; io.vertx.core.json.JsonObject无法转换为io.vertx.core.buffer.Buffer)
+    方法 io.vertx.rabbitmq.RabbitMQClient.basicPublish(java.lang.String,java.lang.String,com.rabbitmq.client.BasicProperties,io.vertx.core.buffer.Buffer)不适用
+      (参数不匹配; io.vertx.core.json.JsonObject无法转换为com.rabbitmq.client.BasicProperties)
+[ERROR] /C:/Users/junlaile/OneDrive/object/java/quarkus/msg-stream-relay-multi/src/main/java/cn/junlaile/msg/stream/relay/multi/protocol/common/MessageConverter.java:[213,46] 不兼容的类型: com.rabbitmq.client.BasicProperties无法转换为io.vertx.core.json.JsonObject
+[ERROR] /C:/Users/junlaile/OneDrive/object/java/quarkus/msg-stream-relay-multi/src/main/java/cn/junlaile/msg/stream/relay/multi/protocol/stomp/MessageValidator.java:[27,55] 找不到符号
+  符号:   变量 INVALID_MESSAGE
+  位置: 类 cn.junlaile.msg.stream.relay.multi.protocol.stomp.StompError
+[ERROR] /C:/Users/junlaile/OneDrive/object/java/quarkus/msg-stream-relay-multi/src/main/java/cn/junlaile/msg/stream/relay/multi/protocol/stomp/MessageValidator.java:[32,55] 找不到符号
+  符号:   变量 INVALID_MESSAGE
+  位置: 类 cn.junlaile.msg.stream.relay.multi.protocol.stomp.StompError
+[ERROR] /C:/Users/junlaile/OneDrive/object/java/quarkus/msg-stream-relay-multi/src/main/java/cn/junlaile/msg/stream/relay/multi/protocol/stomp/MessageValidator.java:[37,59] 找不到符号
+  符号:   变量 INVALID_MESSAGE
+  位置: 类 cn.junlaile.msg.stream.relay.multi.protocol.stomp.StompError
+[ERROR] /C:/Users/junlaile/OneDrive/object/java/quarkus/msg-stream-relay-multi/src/main/java/cn/junlaile/msg/stream/relay/multi/protocol/stomp/MessageValidator.java:[40,59] 找不到符号
+  符号:   变量 INVALID_MESSAGE
+  位置: 类 cn.junlaile.msg.stream.relay.multi.protocol.stomp.StompError
+[ERROR] /C:/Users/junlaile/OneDrive/object/java/quarkus/msg-stream-relay-multi/src/main/java/cn/junlaile/msg/stream/relay/multi/protocol/stomp/MessageValidator.java:[46,55] 找不到符号
+  符号:   变量 INVALID_MESSAGE
+  位置: 类 cn.junlaile.msg.stream.relay.multi.protocol.stomp.StompError
+[ERROR] /C:/Users/junlaile/OneDrive/object/java/quarkus/msg-stream-relay-multi/src/main/java/cn/junlaile/msg/stream/relay/multi/protocol/stomp/MessageValidator.java:[65,55] 找不到符号
+  符号:   变量 INVALID_MESSAGE
+  位置: 类 cn.junlaile.msg.stream.relay.multi.protocol.stomp.StompError
+[ERROR] /C:/Users/junlaile/OneDrive/object/java/quarkus/msg-stream-relay-multi/src/main/java/cn/junlaile/msg/stream/relay/multi/protocol/stomp/MessageValidator.java:[87,40] 记录 cn.junlaile.msg.stream.relay.multi.protocol.stomp.MessageValidator.ValidationResult 中的存取方法无效
+  (存取方法 valid() 的返回类型必须与记录组件 valid 的类型相匹配)
+[ERROR] /C:/Users/junlaile/OneDrive/object/java/quarkus/msg-stream-relay-multi/src/main/java/cn/junlaile/msg/stream/relay/multi/protocol/stomp/StompRelayEndpoint.java:[96,13] 一元运算符 '!' 的操作数类型cn.junlaile.msg.stream.relay.multi.support.ConnectionRateLimiter.Decision错误
+[ERROR] /C:/Users/junlaile/OneDrive/object/java/quarkus/msg-stream-relay-multi/src/main/java/cn/junlaile/msg/stream/relay/multi/protocol/stomp/StompRelayEndpoint.java:[208,13] 一元运算符 '!' 的操作数类型cn.junlaile.msg.stream.relay.multi.protocol.stomp.MessageValidator.ValidationResult错误
+[ERROR] /C:/Users/junlaile/OneDrive/object/java/quarkus/msg-stream-relay-multi/src/main/java/cn/junlaile/msg/stream/relay/multi/protocol/stomp/StompRelayEndpoint.java:[209,71] 找不到符号
+  符号:   变量 INVALID_MESSAGE
+  位置: 类 cn.junlaile.msg.stream.relay.multi.protocol.stomp.StompError
+[ERROR] /C:/Users/junlaile/OneDrive/object/java/quarkus/msg-stream-relay-multi/src/main/java/cn/junlaile/msg/stream/relay/multi/protocol/stomp/StompRelayEndpoint.java:[336,22] 找不到符号
+  符号:   变量 Collectors
+  位置: 类 cn.junlaile.msg.stream.relay.multi.protocol.stomp.StompRelayEndpoint
+[ERROR] /C:/Users/junlaile/OneDrive/object/java/quarkus/msg-stream-relay-multi/src/main/java/cn/junlaile/msg/stream/relay/multi/protocol/stomp/StompRelayEndpoint.java:[975,75] 找不到符号
+  符号:   方法 routingKey()
+  位置: 类型为io.vertx.rabbitmq.RabbitMQMessage的变量 message
+[ERROR] /C:/Users/junlaile/OneDrive/object/java/quarkus/msg-stream-relay-multi/src/main/java/cn/junlaile/msg/stream/relay/multi/protocol/stomp/StompRelayEndpoint.java:[976,72] 找不到符号
+  符号:   方法 exchange()
+  位置: 类型为io.vertx.rabbitmq.RabbitMQMessage的变量 message
+[ERROR] /C:/Users/junlaile/OneDrive/object/java/quarkus/msg-stream-relay-multi/src/main/java/cn/junlaile/msg/stream/relay/multi/protocol/stomp/StompRelayEndpoint.java:[977,73] 找不到符号
+  符号:   方法 deliveryTag()
+  位置: 类型为io.vertx.rabbitmq.RabbitMQMessage的变量 message
+[ERROR] /C:/Users/junlaile/OneDrive/object/java/quarkus/msg-stream-relay-multi/src/main/java/cn/junlaile/msg/stream/relay/multi/protocol/stomp/StompRelayEndpoint.java:[986,84] 找不到符号
+  符号:   方法 deliveryTag()
+  位置: 类型为io.vertx.rabbitmq.RabbitMQMessage的变量 message
+[ERROR] /C:/Users/junlaile/OneDrive/object/java/quarkus/msg-stream-relay-multi/src/main/java/cn/junlaile/msg/stream/relay/multi/support/ConnectionRateLimiter.java:[96,32] 记录 cn.junlaile.msg.stream.relay.multi.support.ConnectionRateLimiter.Decision 中的存取方法无效
+  (存取方法 allowed() 的返回类型必须与记录组件 allowed 的类型相匹配)
+[INFO] 18 errors 
+[INFO] -------------------------------------------------------------
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  3.873 s
+[INFO] Finished at: 2025-10-12T12:12:43+08:00
+[INFO] ------------------------------------------------------------------------
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-compiler-plugin:3.13.0:compile (default-compile) on project msg-stream-relay-multi: Compilation failure: Compilation failure: 
+[ERROR] /C:/Users/junlaile/OneDrive/object/java/quarkus/msg-stream-relay-multi/src/main/java/cn/junlaile/msg/stream/relay/multi/rabbit/RabbitMQClientManager.java:[217,19] 对于basicPublish(java.lang.String,java.lang.String,io.vertx.core.json.JsonObject,io.vertx.core.Promise<java.lang.Void>), 找不到合适的方法
+[ERROR]     方法 io.vertx.rabbitmq.RabbitMQClient.basicPublish(java.lang.String,java.lang.String,io.vertx.core.buffer.Buffer,io.vertx.core.Handler<io.vertx.core.AsyncResult<java.lang.Void>>)不适用
+[ERROR]       (参数不匹配; io.vertx.core.json.JsonObject无法转换为io.vertx.core.buffer.Buffer)
+[ERROR]     方法 io.vertx.rabbitmq.RabbitMQClient.basicPublish(java.lang.String,java.lang.String,com.rabbitmq.client.BasicProperties,io.vertx.core.buffer.Buffer)不适用
+[ERROR]       (参数不匹配; io.vertx.core.json.JsonObject无法转换为com.rabbitmq.client.BasicProperties)
+[ERROR] /C:/Users/junlaile/OneDrive/object/java/quarkus/msg-stream-relay-multi/src/main/java/cn/junlaile/msg/stream/relay/multi/protocol/common/MessageConverter.java:[213,46] 不兼容的类型: com.rabbitmq.client.BasicProperties无法转换为io.vertx.core.json.JsonObject
+[ERROR] /C:/Users/junlaile/OneDrive/object/java/quarkus/msg-stream-relay-multi/src/main/java/cn/junlaile/msg/stream/relay/multi/protocol/stomp/MessageValidator.java:[27,55] 找不到符号
+[ERROR]   符号:   变量 INVALID_MESSAGE
+[ERROR]   位置: 类 cn.junlaile.msg.stream.relay.multi.protocol.stomp.StompError
+[ERROR] /C:/Users/junlaile/OneDrive/object/java/quarkus/msg-stream-relay-multi/src/main/java/cn/junlaile/msg/stream/relay/multi/protocol/stomp/MessageValidator.java:[32,55] 找不到符号
+[ERROR]   符号:   变量 INVALID_MESSAGE
+[ERROR]   位置: 类 cn.junlaile.msg.stream.relay.multi.protocol.stomp.StompError
+[ERROR] /C:/Users/junlaile/OneDrive/object/java/quarkus/msg-stream-relay-multi/src/main/java/cn/junlaile/msg/stream/relay/multi/protocol/stomp/MessageValidator.java:[37,59] 找不到符号
+[ERROR]   符号:   变量 INVALID_MESSAGE
+[ERROR]   位置: 类 cn.junlaile.msg.stream.relay.multi.protocol.stomp.StompError
+[ERROR] /C:/Users/junlaile/OneDrive/object/java/quarkus/msg-stream-relay-multi/src/main/java/cn/junlaile/msg/stream/relay/multi/protocol/stomp/MessageValidator.java:[40,59] 找不到符号
+[ERROR]   符号:   变量 INVALID_MESSAGE
+[ERROR]   位置: 类 cn.junlaile.msg.stream.relay.multi.protocol.stomp.StompError
+[ERROR] /C:/Users/junlaile/OneDrive/object/java/quarkus/msg-stream-relay-multi/src/main/java/cn/junlaile/msg/stream/relay/multi/protocol/stomp/MessageValidator.java:[46,55] 找不到符号
+[ERROR]   符号:   变量 INVALID_MESSAGE
+[ERROR]   位置: 类 cn.junlaile.msg.stream.relay.multi.protocol.stomp.StompError
+[ERROR] /C:/Users/junlaile/OneDrive/object/java/quarkus/msg-stream-relay-multi/src/main/java/cn/junlaile/msg/stream/relay/multi/protocol/stomp/MessageValidator.java:[65,55] 找不到符号
+[ERROR]   符号:   变量 INVALID_MESSAGE
+[ERROR]   位置: 类 cn.junlaile.msg.stream.relay.multi.protocol.stomp.StompError
+[ERROR] /C:/Users/junlaile/OneDrive/object/java/quarkus/msg-stream-relay-multi/src/main/java/cn/junlaile/msg/stream/relay/multi/protocol/stomp/MessageValidator.java:[87,40] 记录 cn.junlaile.msg.stream.relay.multi.protocol.stomp.MessageValidator.ValidationResult 中的存取方法无效
+[ERROR]   (存取方法 valid() 的返回类型必须与记录组件 valid 的类型相匹配)
+[ERROR] /C:/Users/junlaile/OneDrive/object/java/quarkus/msg-stream-relay-multi/src/main/java/cn/junlaile/msg/stream/relay/multi/protocol/stomp/StompRelayEndpoint.java:[96,13] 一元运算符 '!' 的操作数类型cn.junlaile.msg.stream.relay.multi.support.ConnectionRateLimiter.Decision错误
+[ERROR] /C:/Users/junlaile/OneDrive/object/java/quarkus/msg-stream-relay-multi/src/main/java/cn/junlaile/msg/stream/relay/multi/protocol/stomp/StompRelayEndpoint.java:[208,13] 一元运算符 '!' 的操作数类型cn.junlaile.msg.stream.relay.multi.protocol.stomp.MessageValidator.ValidationResult错误
+[ERROR] /C:/Users/junlaile/OneDrive/object/java/quarkus/msg-stream-relay-multi/src/main/java/cn/junlaile/msg/stream/relay/multi/protocol/stomp/StompRelayEndpoint.java:[209,71] 找不到符号
+[ERROR]   符号:   变量 INVALID_MESSAGE
+[ERROR]   位置: 类 cn.junlaile.msg.stream.relay.multi.protocol.stomp.StompError
+[ERROR] /C:/Users/junlaile/OneDrive/object/java/quarkus/msg-stream-relay-multi/src/main/java/cn/junlaile/msg/stream/relay/multi/protocol/stomp/StompRelayEndpoint.java:[336,22] 找不到符号
+[ERROR]   符号:   变量 Collectors
+[ERROR]   位置: 类 cn.junlaile.msg.stream.relay.multi.protocol.stomp.StompRelayEndpoint
+[ERROR] /C:/Users/junlaile/OneDrive/object/java/quarkus/msg-stream-relay-multi/src/main/java/cn/junlaile/msg/stream/relay/multi/protocol/stomp/StompRelayEndpoint.java:[975,75] 找不到符号
+[ERROR]   符号:   方法 routingKey()
+[ERROR]   位置: 类型为io.vertx.rabbitmq.RabbitMQMessage的变量 message
+[ERROR] /C:/Users/junlaile/OneDrive/object/java/quarkus/msg-stream-relay-multi/src/main/java/cn/junlaile/msg/stream/relay/multi/protocol/stomp/StompRelayEndpoint.java:[976,72] 找不到符号
+[ERROR]   符号:   方法 exchange()
+[ERROR]   位置: 类型为io.vertx.rabbitmq.RabbitMQMessage的变量 message
+[ERROR] /C:/Users/junlaile/OneDrive/object/java/quarkus/msg-stream-relay-multi/src/main/java/cn/junlaile/msg/stream/relay/multi/protocol/stomp/StompRelayEndpoint.java:[977,73] 找不到符号
+[ERROR]   符号:   方法 deliveryTag()
+[ERROR]   位置: 类型为io.vertx.rabbitmq.RabbitMQMessage的变量 message
+[ERROR] /C:/Users/junlaile/OneDrive/object/java/quarkus/msg-stream-relay-multi/src/main/java/cn/junlaile/msg/stream/relay/multi/protocol/stomp/StompRelayEndpoint.java:[986,84] 找不到符号
+[ERROR]   符号:   方法 deliveryTag()
+[ERROR]   位置: 类型为io.vertx.rabbitmq.RabbitMQMessage的变量 message
+[ERROR] /C:/Users/junlaile/OneDrive/object/java/quarkus/msg-stream-relay-multi/src/main/java/cn/junlaile/msg/stream/relay/multi/support/ConnectionRateLimiter.java:[96,32] 记录 cn.junlaile.msg.stream.relay.multi.support.ConnectionRateLimiter.Decision 中的存取方法无效
+[ERROR]   (存取方法 allowed() 的返回类型必须与记录组件 allowed 的类型相匹配)
+[ERROR] -> [Help 1]
+org.apache.maven.lifecycle.LifecycleExecutionException: Failed to execute goal org.apache.maven.plugins:maven-compiler-plugin:3.13.0:compile (default-compile) on project msg-stream-relay-multi: Compilation failure
+    at org.apache.maven.lifecycle.internal.MojoExecutor.doExecute2 (MojoExecutor.java:333)
+    at org.apache.maven.lifecycle.internal.MojoExecutor.doExecute (MojoExecutor.java:316)
+    at org.apache.maven.lifecycle.internal.MojoExecutor.execute (MojoExecutor.java:212)
+    at org.apache.maven.lifecycle.internal.MojoExecutor.execute (MojoExecutor.java:174)
+    at org.apache.maven.lifecycle.internal.MojoExecutor.access$000 (MojoExecutor.java:75)
+    at org.apache.maven.lifecycle.internal.MojoExecutor$1.run (MojoExecutor.java:162)
+    at org.apache.maven.plugin.DefaultMojosExecutionStrategy.execute (DefaultMojosExecutionStrategy.java:39)
+    at org.apache.maven.lifecycle.internal.MojoExecutor.execute (MojoExecutor.java:159)
+    at org.apache.maven.lifecycle.internal.LifecycleModuleBuilder.buildProject (LifecycleModuleBuilder.java:105)
+    at org.apache.maven.lifecycle.internal.LifecycleModuleBuilder.buildProject (LifecycleModuleBuilder.java:73)
+    at org.apache.maven.lifecycle.internal.builder.singlethreaded.SingleThreadedBuilder.build (SingleThreadedBuilder.java:53)
+    at org.apache.maven.lifecycle.internal.LifecycleStarter.execute (LifecycleStarter.java:118)
+    at org.apache.maven.DefaultMaven.doExecute (DefaultMaven.java:261)
+    at org.apache.maven.DefaultMaven.doExecute (DefaultMaven.java:173)
+    at org.apache.maven.DefaultMaven.execute (DefaultMaven.java:101)
+    at org.apache.maven.cli.MavenCli.execute (MavenCli.java:906)
+    at org.apache.maven.cli.MavenCli.doMain (MavenCli.java:283)
+    at org.apache.maven.cli.MavenCli.main (MavenCli.java:206)
+    at jdk.internal.reflect.DirectMethodHandleAccessor.invoke (DirectMethodHandleAccessor.java:103)
+    at java.lang.reflect.Method.invoke (Method.java:580)
+    at org.codehaus.plexus.classworlds.launcher.Launcher.launchEnhanced (Launcher.java:255)
+    at org.codehaus.plexus.classworlds.launcher.Launcher.launch (Launcher.java:201)
+    at org.codehaus.plexus.classworlds.launcher.Launcher.mainWithExitCode (Launcher.java:361)
+    at org.codehaus.plexus.classworlds.launcher.Launcher.main (Launcher.java:314)
+Caused by: org.apache.maven.plugin.compiler.CompilationFailureException: Compilation failure
+    at org.apache.maven.plugin.compiler.AbstractCompilerMojo.execute (AbstractCompilerMojo.java:1309)
+    at org.apache.maven.plugin.compiler.CompilerMojo.execute (CompilerMojo.java:215)
+    at org.apache.maven.plugin.DefaultBuildPluginManager.executeMojo (DefaultBuildPluginManager.java:126)
+    at org.apache.maven.lifecycle.internal.MojoExecutor.doExecute2 (MojoExecutor.java:328)
+    at org.apache.maven.lifecycle.internal.MojoExecutor.doExecute (MojoExecutor.java:316)
+    at org.apache.maven.lifecycle.internal.MojoExecutor.execute (MojoExecutor.java:212)
+    at org.apache.maven.lifecycle.internal.MojoExecutor.execute (MojoExecutor.java:174)
+    at org.apache.maven.lifecycle.internal.MojoExecutor.access$000 (MojoExecutor.java:75)
+    at org.apache.maven.lifecycle.internal.MojoExecutor$1.run (MojoExecutor.java:162)
+    at org.apache.maven.plugin.DefaultMojosExecutionStrategy.execute (DefaultMojosExecutionStrategy.java:39)
+    at org.apache.maven.lifecycle.internal.MojoExecutor.execute (MojoExecutor.java:159)
+    at org.apache.maven.lifecycle.internal.LifecycleModuleBuilder.buildProject (LifecycleModuleBuilder.java:105)
+    at org.apache.maven.lifecycle.internal.LifecycleModuleBuilder.buildProject (LifecycleModuleBuilder.java:73)
+    at org.apache.maven.lifecycle.internal.builder.singlethreaded.SingleThreadedBuilder.build (SingleThreadedBuilder.java:53)
+    at org.apache.maven.lifecycle.internal.LifecycleStarter.execute (LifecycleStarter.java:118)
+    at org.apache.maven.DefaultMaven.doExecute (DefaultMaven.java:261)
+    at org.apache.maven.DefaultMaven.doExecute (DefaultMaven.java:173)
+    at org.apache.maven.DefaultMaven.execute (DefaultMaven.java:101)
+    at org.apache.maven.cli.MavenCli.execute (MavenCli.java:906)
+    at org.apache.maven.cli.MavenCli.doMain (MavenCli.java:283)
+    at org.apache.maven.cli.MavenCli.main (MavenCli.java:206)
+    at jdk.internal.reflect.DirectMethodHandleAccessor.invoke (DirectMethodHandleAccessor.java:103)
+    at java.lang.reflect.Method.invoke (Method.java:580)
+    at org.codehaus.plexus.classworlds.launcher.Launcher.launchEnhanced (Launcher.java:255)
+    at org.codehaus.plexus.classworlds.launcher.Launcher.launch (Launcher.java:201)
+    at org.codehaus.plexus.classworlds.launcher.Launcher.mainWithExitCode (Launcher.java:361)
+    at org.codehaus.plexus.classworlds.launcher.Launcher.main (Launcher.java:314)
+[ERROR] 
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException

@@ -2,12 +2,12 @@
 package cn.junlaile.msg.stream.relay.multi.protocol.amqp;
 
 import cn.junlaile.msg.stream.relay.multi.config.AmqpRelayConfig;
-import cn.junlaile.msg.stream.relay.multi.config.AmqpRelayEndpointConfig;
+import cn.junlaile.msg.stream.relay.multi.enums.AmqpSemanticMode;
+import cn.junlaile.msg.stream.relay.multi.enums.SharedDetectionStrategy;
 import cn.junlaile.msg.stream.relay.multi.protocol.common.Destination;
 import cn.junlaile.msg.stream.relay.multi.protocol.common.DestinationParser;
 import cn.junlaile.msg.stream.relay.multi.protocol.common.MessageConverter;
-import cn.junlaile.msg.stream.relay.multi.protocol.amqp.LinkRole;
-import cn.junlaile.msg.stream.relay.multi.protocol.amqp.SemanticMode;
+import cn.junlaile.msg.stream.relay.multi.enums.AmqpLinkRole;
 import cn.junlaile.msg.stream.relay.multi.rabbit.QueueAttributes;
 import cn.junlaile.msg.stream.relay.multi.rabbit.RabbitMQClientManager;
 import cn.junlaile.msg.stream.relay.multi.support.QueueMappingManager;
@@ -62,6 +62,7 @@ import java.util.stream.Collectors;
 /**
  * AMQP 1.0 端点，直接接收 AMQP 客户端消息并转发到 RabbitMQ，
  * 同时支持将 RabbitMQ 队列数据推送回 AMQP 客户端。
+ * @author junlaile
  */
 @Startup
 @ApplicationScoped
@@ -79,8 +80,7 @@ public class AmqpRelayEndpoint {
     private final Vertx vertx;
     private final RabbitMQClientManager clientManager;
     private final QueueMappingManager queueMappingManager;
-    private final AmqpRelayEndpointConfig config;
-    private final AmqpRelayConfig relayConfig;
+    private final AmqpRelayConfig config;
     private final FlowSettings flowSettings;
     private final MeterRegistry meterRegistry;
     private final ConcurrentMap<String, DestinationMetrics> destinationMetrics = new ConcurrentHashMap<>();
@@ -93,22 +93,20 @@ public class AmqpRelayEndpoint {
     public AmqpRelayEndpoint(Vertx vertx,
                              RabbitMQClientManager clientManager,
                              QueueMappingManager queueMappingManager,
-                             AmqpRelayEndpointConfig config,
-                             AmqpRelayConfig relayConfig,
+                             AmqpRelayConfig config,
                              MeterRegistry meterRegistry) {
-        LOG.info("🔧 AmqpRelayEndpoint constructor called - CDI injection working!");
+        LOG.info("🔹 AmqpRelayEndpoint constructor called - CDI injection working!");
         this.vertx = Objects.requireNonNull(vertx, "vertx");
         this.clientManager = Objects.requireNonNull(clientManager, "clientManager");
         this.queueMappingManager = Objects.requireNonNull(queueMappingManager, "queueMappingManager");
         this.config = Objects.requireNonNull(config, "config");
-        this.relayConfig = Objects.requireNonNull(relayConfig, "relayConfig");
-        this.flowSettings = FlowSettings.from(relayConfig);
+        this.flowSettings = FlowSettings.from(config);
         this.meterRegistry = Objects.requireNonNull(meterRegistry, "meterRegistry");
         registerGauges();
-        LOG.infof("🔧 AmqpRelayEndpoint initialized with config: enabled=%s, host=%s, port=%d",
-                config.enabled(), config.host(), config.port());
-        LOG.infof("🔧 AMQP relay semantic-mode=%s, flow[min=%d,resume=%d,buffer=%d,overflow=%s]",
-                relayConfig.semanticMode(),
+        LOG.infof("🔹 AmqpRelayEndpoint initialized with config: enabled=%s, host=%s, port=%d",
+                config.endpoint().enabled(), config.endpoint().host(), config.endpoint().port());
+        LOG.infof("🔹 AMQP relay semantic-mode=%s, flow[min=%d,resume=%d,buffer=%d,overflow=%s]",
+                config.semanticMode(),
                 flowSettings.minCreditThreshold,
                 flowSettings.resumeCreditThreshold,
                 flowSettings.bufferSize,
@@ -118,25 +116,25 @@ public class AmqpRelayEndpoint {
     @PostConstruct
     void start() {
         LOG.infof("🚀 AmqpRelayEndpoint starting... enabled: %s, host: %s, port: %d",
-                 config.enabled(), config.host(), config.port());
+                 config.endpoint().enabled(), config.endpoint().host(), config.endpoint().port());
 
-        if (!config.enabled()) {
-            LOG.info("❌ AMQP relay endpoint disabled via configuration");
+        if (!config.endpoint().enabled()) {
+            LOG.info("⚠️ AMQP relay endpoint disabled via configuration");
             return;
         }
 
         try {
             ProtonServer created = ProtonServer.create(vertx);
             created.connectHandler(this::handleConnection);
-            created.listen(config.port(), config.host(), result -> {
+            created.listen(config.endpoint().port(), config.endpoint().host(), result -> {
                 if (result.succeeded()) {
-                    LOG.infof("✅ AmqpRelayEndpoint listening on %s:%d", config.host(), config.port());
+                    LOG.infof("✅ AmqpRelayEndpoint listening on %s:%d", config.endpoint().host(), config.endpoint().port());
                 } else {
                     LOG.error("❌ Failed to start AmqpRelayEndpoint", result.cause());
                 }
             });
             server = created;
-            LOG.info("📝 AmqpRelayEndpoint server created successfully");
+            LOG.info("🎯 AmqpRelayEndpoint server created successfully");
         } catch (Exception e) {
             LOG.error("❌ Exception starting AmqpRelayEndpoint", e);
         }
@@ -173,18 +171,18 @@ public class AmqpRelayEndpoint {
     private void onReceiverOpen(ProtonConnection connection,
                                 ConnectionContext context,
                                 ProtonReceiver receiver) {
-        SemanticMode semanticMode = relayConfig.semanticMode();
-        LinkRole role = LinkRole.INBOUND_PUBLISH;
+        AmqpSemanticMode amqpSemanticMode = config.semanticMode();
+        AmqpLinkRole role = AmqpLinkRole.INBOUND_PUBLISH;
         // Receiver link = 客户端发送（上行），标准语义下仍用于上行 publish
         receiver.setAutoAccept(false);
         receiver.setTarget(receiver.getRemoteTarget());
-        int credits = Math.max(1, config.initialCredits());
+        int credits = Math.max(1, config.endpoint().initialCredits());
         receiver.setPrefetch(credits);
         receiver.flow(credits);
         receiver.open();
 
         LOG.debugf("[AMQP][mode=%s][role=%s] receiverOpen local=%s remoteTarget=%s",
-            semanticMode,
+                amqpSemanticMode,
             role,
             receiver.getName(),
             receiver.getRemoteTarget() == null ? null : receiver.getRemoteTarget().getAddress());
@@ -228,9 +226,9 @@ public class AmqpRelayEndpoint {
                               ProtonSender sender) {
         Source remoteSource = (Source) sender.getRemoteSource();
         Destination destination = resolveSourceDestination(connection, remoteSource, sender);
-        SemanticMode semanticMode = relayConfig.semanticMode();
-        LinkRole role = LinkRole.OUTBOUND_SUBSCRIBE;
-        LOG.debugf("[AMQP][mode=%s][role=%s] senderOpen link=%s remoteSource=%s parsed=%s", semanticMode,
+        AmqpSemanticMode amqpSemanticMode = config.semanticMode();
+        AmqpLinkRole role = AmqpLinkRole.OUTBOUND_SUBSCRIBE;
+        LOG.debugf("[AMQP][mode=%s][role=%s] senderOpen link=%s remoteSource=%s parsed=%s", amqpSemanticMode,
             role,
             sender.getName(), remoteSource == null ? null : remoteSource.getAddress(),
             destination == null ? null : destination.original());
@@ -343,7 +341,7 @@ public class AmqpRelayEndpoint {
             return PersistentQueueDecision.disabled();
         }
 
-        AmqpRelayConfig.PersistentQueueConfig persistentConfig = relayConfig.persistent();
+        AmqpRelayConfig.PersistentQueueConfig persistentConfig = config.persistent();
         if (persistentConfig == null || !persistentConfig.enabled()) {
             return PersistentQueueDecision.disabled();
         }
@@ -452,7 +450,7 @@ public class AmqpRelayEndpoint {
             return false;
         }
 
-        AmqpRelayConfig.SharedDetectionConfig detectionConfig = relayConfig.sharedDetection();
+        AmqpRelayConfig.SharedDetectionConfig detectionConfig = config.sharedDetection();
         if (detectionConfig == null || !detectionConfig.enabled()) {
             if (LOG.isDebugEnabled()) {
                 LOG.debugf("AMQP shared detection disabled (address=%s)", source.getAddress());
@@ -773,7 +771,7 @@ public class AmqpRelayEndpoint {
         return message == null ? root.getClass().getSimpleName() : message;
     }
 
-  
+
     private String buildExchangeAddress(String exchange, String routingKey) {
         if (exchange == null || exchange.isBlank()) {
             return null;
@@ -833,7 +831,7 @@ public class AmqpRelayEndpoint {
     }
 
     private Tags metricTagsFor(Destination destination) {
-        String mode = relayConfig.semanticMode().name().toLowerCase(Locale.ROOT);
+        String mode = config.semanticMode().name().toLowerCase(Locale.ROOT);
         if (destination.isQueue()) {
             return Tags.of(
                 "mode", mode,

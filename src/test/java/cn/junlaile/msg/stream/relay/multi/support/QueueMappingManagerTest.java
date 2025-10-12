@@ -2,7 +2,7 @@ package cn.junlaile.msg.stream.relay.multi.support;
 
 import cn.junlaile.msg.stream.relay.multi.config.AmqpRelayConfig;
 import cn.junlaile.msg.stream.relay.multi.rabbit.RabbitMQClientManager;
-import cn.junlaile.msg.stream.relay.multi.protocol.amqp.SemanticMode;
+import cn.junlaile.msg.stream.relay.multi.enums.AmqpSemanticMode;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -16,12 +16,14 @@ class QueueMappingManagerTest {
 
     private RabbitMQClientManager clientManager;
     private AmqpRelayConfig config;
+    private TimeProvider timeProvider;
     private QueueMappingManager manager;
 
     @BeforeEach
     void setUp() {
         clientManager = mock(RabbitMQClientManager.class);
         config = mock(AmqpRelayConfig.class);
+        timeProvider = mock(TimeProvider.class);
 
         when(config.dynamicQueuePrefix()).thenReturn("dyn-");
         when(config.dynamicQueueDurable()).thenReturn(false);
@@ -39,9 +41,9 @@ class QueueMappingManagerTest {
         when(config.flowBufferSize()).thenReturn(1000);
         when(config.flowBufferOverflowPolicy()).thenReturn("drop-oldest");
 
-        when(config.semanticMode()).thenReturn(SemanticMode.LEGACY);
+        when(config.semanticMode()).thenReturn(AmqpSemanticMode.LEGACY);
 
-        manager = new QueueMappingManager(clientManager, config);
+        manager = new QueueMappingManager(clientManager, config, timeProvider);
     }
 
     @Test
@@ -70,3 +72,4 @@ class QueueMappingManagerTest {
         assertEquals(mapping.queueName(), reuse.queueName());
     }
 }
+

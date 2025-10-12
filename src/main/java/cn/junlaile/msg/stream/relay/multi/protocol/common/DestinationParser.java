@@ -5,6 +5,7 @@ import java.util.Objects;
 /**
  * 通用的目标地址解析器
  * 支持多种地址格式的解析，包括队列和交换机
+ * @author junlaile
  */
 public class DestinationParser {
 
@@ -25,6 +26,18 @@ public class DestinationParser {
 
         value = normalizePrefix(value);
 
+        if (value.startsWith("/topic/")) {
+            return parseTopic(raw, value);
+        }
+
+        if (value.startsWith("/amq/queue/")) {
+            return parseAmqQueue(raw, value);
+        }
+
+        if (value.startsWith("/temp-queue/")) {
+            return parseTempQueue(raw, value);
+        }
+
         // 解析 /queue/ 格式
         if (value.startsWith("/queue/")) {
             String queue = value.substring("/queue/".length());
@@ -33,24 +46,7 @@ public class DestinationParser {
 
         // 解析 /exchange/ 格式
         if (value.startsWith("/exchange/")) {
-            String remainder = value.substring("/exchange/".length());
-            if (remainder.isEmpty()) {
-                return null;
-            }
-            int slash = remainder.indexOf('/');
-            String exchange;
-            String routingKey;
-            if (slash >= 0) {
-                exchange = remainder.substring(0, slash);
-                routingKey = remainder.substring(slash + 1);
-            } else {
-                exchange = remainder;
-                routingKey = "";
-            }
-            if (exchange.isEmpty()) {
-                return null;
-            }
-            return Destination.forExchange(raw, exchange, routingKey);
+            return parseExchange(raw, value);
         }
 
         // 默认作为队列处理
@@ -97,6 +93,51 @@ public class DestinationParser {
         }
 
         return value;
+    }
+
+    private static Destination parseExchange(String raw, String value) {
+        String remainder = value.substring("/exchange/".length());
+        if (remainder.isEmpty()) {
+            return null;
+        }
+        int slash = remainder.indexOf('/');
+        String exchange;
+        String routingKey;
+        if (slash >= 0) {
+            exchange = remainder.substring(0, slash);
+            routingKey = remainder.substring(slash + 1);
+        } else {
+            exchange = remainder;
+            routingKey = "";
+        }
+        if (exchange.isEmpty()) {
+            return null;
+        }
+        return Destination.forExchange(raw, exchange, routingKey);
+    }
+
+    private static Destination parseTopic(String raw, String value) {
+        String topic = value.substring("/topic/".length());
+        if (topic.isEmpty()) {
+            return null;
+        }
+        return Destination.forTopic(raw, topic);
+    }
+
+    private static Destination parseAmqQueue(String raw, String value) {
+        String queue = value.substring("/amq/queue/".length());
+        if (queue.isEmpty()) {
+            return null;
+        }
+        return Destination.forAmqQueue(raw, queue);
+    }
+
+    private static Destination parseTempQueue(String raw, String value) {
+        String queue = value.substring("/temp-queue/".length());
+        if (queue.isEmpty()) {
+            return null;
+        }
+        return Destination.forTempQueue(raw, queue);
     }
 
     /**
